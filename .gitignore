@@ -1,0 +1,6 @@
+# Build output. Run build.cmd or build.ps1 to make GameDeck.exe.
+*.exe
+*.pdb
+*.user
+obj/
+bin/

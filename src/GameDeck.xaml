@@ -1,0 +1,923 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="GameDeck" Width="1200" Height="760" MinWidth="920" MinHeight="620" WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="False" Background="{DynamicResource #FFWindow}"
+        FontFamily="Google Sans Flex, Google Sans, Segoe UI Variable Display, Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+  <Window.Resources>
+    <!-- Matte controls in the Freebuff desktop style: pill-ish radii, quiet borders, green primary. -->
+    <Style x:Key="IconBtn" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{Binding Theme[Text2]}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Width" Value="32"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[Raised]}"/>
+                <Setter Property="Foreground" Value="{Binding Theme[Text]}"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Opacity" Value="0.7"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="CloseBtn" TargetType="Button" BasedOn="{StaticResource IconBtn}">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#FFC42B1C"/>
+                <Setter Property="Foreground" Value="#FFFFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Opacity" Value="0.8"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="PrimaryBtn" TargetType="Button">
+      <Setter Property="Background" Value="{Binding Theme[Accent]}"/>
+      <Setter Property="Foreground" Value="{Binding Theme[OnAccent]}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="16,0"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[AccentHover]}"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Opacity" Value="0.85"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[Raised]}"/>
+                <Setter Property="Foreground" Value="{Binding Theme[Text3]}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SecBtn" TargetType="Button">
+      <Setter Property="Background" Value="{Binding Theme[Raised]}"/>
+      <Setter Property="Foreground" Value="{Binding Theme[Text]}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="14,0"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[Selected]}"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Opacity" Value="0.8"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="bd" Property="Opacity" Value="0.45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Chip" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{Binding Theme[Text2]}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[Raised]}"/>
+                <Setter Property="Foreground" Value="{Binding Theme[Text]}"/>
+              </Trigger>
+              <Trigger Property="Tag" Value="on">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[Accent]}"/>
+                <Setter Property="Foreground" Value="{Binding Theme[OnAccent]}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="bd" Property="Opacity" Value="0.45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="HeroBtn" TargetType="Button">
+      <Setter Property="Background" Value="#73000000"/>
+      <Setter Property="Foreground" Value="#FFFFFFFF"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#A6000000"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Opacity" Value="0.8"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="NavItem" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{Binding Theme[Text2]}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="Margin" Value="0,0,0,2"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[Raised]}"/>
+              </Trigger>
+              <Trigger Property="Tag" Value="on">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[Selected]}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="In" TargetType="TextBox">
+      <Setter Property="Background" Value="{Binding Theme[Surface2]}"/>
+      <Setter Property="Foreground" Value="{Binding Theme[Text]}"/>
+      <Setter Property="CaretBrush" Value="{Binding Theme[Text]}"/>
+      <Setter Property="BorderBrush" Value="{Binding Theme[ControlBorder]}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="AcceptsReturn" Value="False"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="SelectionBrush" Value="{Binding Theme[Accent]}"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="{Binding Theme[ControlBorderHover]}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="{Binding Theme[AccentInk]}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Lbl" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{Binding Theme[Text3]}"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Margin" Value="0,12,0,5"/>
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{Binding Theme[Surface]}"/>
+      <Setter Property="BorderBrush" Value="{Binding Theme[Border]}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="18"/>
+      <Setter Property="Padding" Value="18"/>
+    </Style>
+    <Style x:Key="DeckMenu" TargetType="ContextMenu">
+      <Setter Property="Background" Value="{Binding Theme[Popover]}"/>
+      <Setter Property="Foreground" Value="{Binding Theme[Text]}"/>
+      <Setter Property="BorderBrush" Value="{Binding Theme[Edge]}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="HasDropShadow" Value="False"/>
+      <Setter Property="Padding" Value="4"/>
+    </Style>
+    <Style x:Key="DeckMenuItem" TargetType="MenuItem">
+      <Setter Property="Foreground" Value="{Binding Theme[Text]}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="MenuItem">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="12,8">
+              <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[Raised]}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{Binding Theme[Text3]}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Check" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{Binding Theme[Text2]}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,5,0,5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <StackPanel Orientation="Horizontal" Background="Transparent">
+              <Border x:Name="box" Width="16" Height="16" CornerRadius="5" Background="{Binding Theme[Surface2]}" BorderBrush="{Binding Theme[ControlBorderHover]}" BorderThickness="1" VerticalAlignment="Center">
+                <Canvas x:Name="tick" Width="14" Height="14" Visibility="Collapsed">
+                  <Path Data="M2.5,7.2 L5.6,10.2 L10.6,4.2" Stroke="{Binding Theme[OnAccent]}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                </Canvas>
+              </Border>
+              <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="box" Property="Background" Value="{Binding Theme[Accent]}"/>
+                <Setter TargetName="box" Property="BorderBrush" Value="{Binding Theme[Accent]}"/>
+                <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="box" Property="BorderBrush" Value="{Binding Theme[Accent]}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Drop-down menus -->
+    <Style x:Key="DeckComboItem" TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{Binding Theme[Text]}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="10,7"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}" Margin="4,2">
+              <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[Raised]}"/>
+              </Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{Binding Theme[Selected]}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="DeckCombo" TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{Binding Theme[Text]}"/>
+      <Setter Property="Background" Value="{Binding Theme[Surface2]}"/>
+      <Setter Property="BorderBrush" Value="{Binding Theme[ControlBorder]}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Height" Value="34"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Padding" Value="12,0,32,0"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="ItemContainerStyle" Value="{StaticResource DeckComboItem}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12"/>
+              <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False" TextElement.Foreground="{TemplateBinding Foreground}"/>
+              <ToggleButton x:Name="Toggle" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent">
+                      <TextBlock x:Name="arrow" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBox}}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsChecked" Value="True">
+                        <Setter TargetName="arrow" Property="Text" Value="&#xE70E;"/>
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                <Border x:Name="drop" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="0,4,0,0" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="0,4">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="{Binding Theme[ControlBorderHover]}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="{Binding Theme[AccentInk]}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Slim slider -->
+    <Style x:Key="SliderFill" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsTabStop" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Border Background="{Binding Theme[Accent]}" Height="4" CornerRadius="2" VerticalAlignment="Center"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SliderRest" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsTabStop" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Border Background="{Binding Theme[Raised]}" Height="4" CornerRadius="2" VerticalAlignment="Center"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SliderThumb" TargetType="Thumb">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Width" Value="16"/>
+      <Setter Property="Height" Value="16"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Thumb">
+            <Border Background="{Binding Theme[Text]}" CornerRadius="8" BorderBrush="{Binding Theme[Accent]}" BorderThickness="2"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Slim" TargetType="Slider">
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Grid Background="Transparent">
+              <Track x:Name="PART_Track" Orientation="Horizontal" IsDirectionReversed="False">
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Style="{StaticResource SliderFill}"/>
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Style="{StaticResource SliderRest}"/>
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb Style="{StaticResource SliderThumb}"/>
+                </Track.Thumb>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <!-- Slim scrollbars -->
+    <Style x:Key="ScrollPg" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsTabStop" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Border Background="Transparent"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="ScrollTh" TargetType="Thumb">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Thumb">
+            <Border x:Name="tb" Background="{Binding Theme[Scroll]}" CornerRadius="3" Margin="3"/>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="tb" Property="Background" Value="{Binding Theme[Text3]}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <ControlTemplate x:Key="ScrollVT" TargetType="ScrollBar">
+      <Grid Background="Transparent">
+        <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True">
+          <Track.DecreaseRepeatButton>
+            <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Style="{StaticResource ScrollPg}"/>
+          </Track.DecreaseRepeatButton>
+          <Track.IncreaseRepeatButton>
+            <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Style="{StaticResource ScrollPg}"/>
+          </Track.IncreaseRepeatButton>
+          <Track.Thumb>
+            <Thumb Style="{StaticResource ScrollTh}"/>
+          </Track.Thumb>
+        </Track>
+      </Grid>
+    </ControlTemplate>
+    <ControlTemplate x:Key="ScrollHT" TargetType="ScrollBar">
+      <Grid Background="Transparent">
+        <Track x:Name="PART_Track" Orientation="Horizontal" IsDirectionReversed="False">
+          <Track.DecreaseRepeatButton>
+            <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Style="{StaticResource ScrollPg}"/>
+          </Track.DecreaseRepeatButton>
+          <Track.IncreaseRepeatButton>
+            <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Style="{StaticResource ScrollPg}"/>
+          </Track.IncreaseRepeatButton>
+          <Track.Thumb>
+            <Thumb Style="{StaticResource ScrollTh}"/>
+          </Track.Thumb>
+        </Track>
+      </Grid>
+    </ControlTemplate>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="MinWidth" Value="10"/>
+      <Setter Property="Template" Value="{StaticResource ScrollVT}"/>
+      <Style.Triggers>
+        <Trigger Property="Orientation" Value="Horizontal">
+          <Setter Property="Width" Value="Auto"/>
+          <Setter Property="MinWidth" Value="0"/>
+          <Setter Property="Height" Value="10"/>
+          <Setter Property="MinHeight" Value="10"/>
+          <Setter Property="Template" Value="{StaticResource ScrollHT}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
+
+  <!-- Root holds the shell. The layout fills the window and reflows as it resizes. -->
+  <Grid x:Name="Root" ClipToBounds="True" Background="{DynamicResource #FFWindow}">
+    <Border x:Name="Shell" Background="{DynamicResource #FFWindow}" BorderBrush="{DynamicResource #FFBorder}" BorderThickness="1">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="40"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Title bar -->
+        <Border x:Name="TitleBar" Grid.Row="0" Grid.ColumnSpan="2" Background="{DynamicResource #FFShell}" BorderBrush="{DynamicResource #FFBorder}" BorderThickness="0,0,0,1">
+          <Grid>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+              <Button x:Name="BtnRail" Style="{StaticResource IconBtn}" Content="&#xE700;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" ToolTip="Toggle sidebar"/>
+              <Viewbox Width="20" Height="20" Margin="8,0,8,0">
+                <Canvas Width="64" Height="64">
+                  <Rectangle Canvas.Left="4" Canvas.Top="17" Width="56" Height="29.5" RadiusX="14.75" RadiusY="14.75" Fill="{Binding Theme[Logo]}"/>
+                  <Ellipse Canvas.Left="4" Canvas.Top="28" Width="22" Height="25" Fill="{Binding Theme[Logo]}"/>
+                  <Ellipse Canvas.Left="38" Canvas.Top="28" Width="22" Height="25" Fill="{Binding Theme[Logo]}"/>
+                  <Rectangle Canvas.Left="12" Canvas.Top="29.5" Width="14" Height="5" RadiusX="2.5" RadiusY="2.5" Fill="{DynamicResource #FFShell}"/>
+                  <Rectangle Canvas.Left="16.5" Canvas.Top="25" Width="5" Height="14" RadiusX="2.5" RadiusY="2.5" Fill="{DynamicResource #FFShell}"/>
+                  <Ellipse Canvas.Left="41" Canvas.Top="25" Width="6" Height="6" Fill="{DynamicResource #FFShell}"/>
+                  <Ellipse Canvas.Left="47" Canvas.Top="30" Width="6" Height="6" Fill="{DynamicResource #FFShell}"/>
+                </Canvas>
+              </Viewbox>
+              <TextBlock Text="GameDeck" Foreground="{DynamicResource #FFText}" FontSize="13" FontWeight="Medium" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0">
+              <Button x:Name="BtnTheme" Style="{StaticResource IconBtn}" Content="&#xE706;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" ToolTip="Switch theme" Margin="0,0,4,0"/>
+              <Button x:Name="BtnMin" Style="{StaticResource IconBtn}" Content="&#xE921;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" ToolTip="Minimize"/>
+              <Button x:Name="BtnMax" Style="{StaticResource IconBtn}" Content="&#xE922;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" ToolTip="Maximize"/>
+              <Button x:Name="BtnClose" Style="{StaticResource CloseBtn}" Content="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" ToolTip="Close"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- Sidebar -->
+        <Border x:Name="Rail" Grid.Row="1" Grid.Column="0" Background="{DynamicResource #FFShell}" BorderBrush="{DynamicResource #FFBorder}" BorderThickness="0,0,1,0" Padding="10,8,10,10">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel>
+              <TextBlock x:Name="RailLabel1" Text="LIBRARY" Foreground="{DynamicResource #FFText3}" FontSize="10.5" FontWeight="Medium" Margin="10,8,0,6"/>
+              <Button x:Name="NavLibrary" Style="{StaticResource NavItem}">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock x:Name="NavLibraryIcon" Text="&#xE8F1;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Width="20" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="NavLibraryText" Text="Library" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+              <Button x:Name="NavInstalled" Style="{StaticResource NavItem}">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock x:Name="NavInstalledIcon" Text="&#xE8E6;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Width="20" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="NavInstalledText" Text="Installed" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+              <TextBlock x:Name="RailLabel2" Text="TOOLS" Foreground="{DynamicResource #FFText3}" FontSize="10.5" FontWeight="Medium" Margin="10,14,0,6"/>
+              <Button x:Name="NavUpscale" Style="{StaticResource NavItem}">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock x:Name="NavUpscaleIcon" Text="&#xE773;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Width="20" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="NavUpscaleText" Text="Upscaling Profiles" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Button>
+            </StackPanel>
+            <Button x:Name="NavSettings" Grid.Row="1" Style="{StaticResource NavItem}" Margin="0">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="NavSettingsIcon" Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Width="20" VerticalAlignment="Center"/>
+                <TextBlock x:Name="NavSettingsText" Text="Settings" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+
+        <!-- Page host -->
+        <Grid Grid.Row="1" Grid.Column="1" Background="{DynamicResource #FFWindow}">
+          <!-- Library -->
+          <Grid x:Name="LibraryView">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="28,22,28,12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="PageTitle" Text="Library" Foreground="{DynamicResource #FFText}" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock x:Name="PageSubtitle" Text="All local games in one place" Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,3,0,0"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="220" Height="34" CornerRadius="12" Background="{DynamicResource #FFSurface2}" BorderBrush="{DynamicResource #FFControlBorder}" BorderThickness="1">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="30"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="{DynamicResource #FFText3}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <TextBox x:Name="SearchInput" Grid.Column="1" Style="{StaticResource In}" Background="Transparent" BorderThickness="0" Height="32" Padding="0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="SearchHint" Grid.Column="1" Text="Search   Ctrl+K" Foreground="{DynamicResource #FFPlaceholder}" FontSize="12" Margin="2,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                  </Grid>
+                </Border>
+                <Button x:Name="BtnRescan" Style="{StaticResource SecBtn}" Content="Rescan" Margin="8,0,0,0"/>
+                <Button x:Name="BtnAdd" Style="{StaticResource PrimaryBtn}" Content="Add game" Margin="8,0,0,0"/>
+              </StackPanel>
+            </Grid>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="28,4,28,24">
+              <StackPanel>
+                <Border Background="{DynamicResource #FFTabTrack}" CornerRadius="14" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,14">
+                  <WrapPanel x:Name="PillPanel"/>
+                </Border>
+                <Border x:Name="EmptyPanel" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,10,0,0">
+                  <StackPanel>
+                    <TextBlock Text="No games found" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold"/>
+                    <TextBlock Text="Scan again, or drop an .exe or .lnk file here to add a game." Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,6,0,12" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal">
+                      <Button x:Name="BtnEmptyRescan" Style="{StaticResource SecBtn}" Content="Rescan"/>
+                      <Button x:Name="BtnEmptyAdd" Style="{StaticResource PrimaryBtn}" Content="Add game" Margin="8,0,0,0"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+                <WrapPanel x:Name="GridPanel"/>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+
+          <!-- Upscaling Profiles page -->
+          <ScrollViewer x:Name="UpscaleView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="28,22,28,24">
+            <StackPanel>
+              <TextBlock Text="Upscaling Profiles" Foreground="{DynamicResource #FFText}" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock Text="Global defaults and per-game overrides." Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,3,0,16"/>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Text="Engine" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold"/>
+                  <TextBlock Text="Upscaling" Style="{StaticResource Lbl}"/>
+                  <CheckBox x:Name="ChkUpscale" Style="{StaticResource Check}" Content="Upscale games on launch"/>
+                  <TextBlock Text="Method" Style="{StaticResource Lbl}"/>
+                  <ComboBox x:Name="ModeCombo" Style="{StaticResource DeckCombo}" Width="260"/>
+                  <TextBlock x:Name="ModeDesc" Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="SharpLabel" Text="Sharpness: 30%" Style="{StaticResource Lbl}"/>
+                  <Slider x:Name="SharpSlider" Style="{StaticResource Slim}" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="False" Width="320" HorizontalAlignment="Left"/>
+                  <TextBlock Text="Output size" Style="{StaticResource Lbl}"/>
+                  <ComboBox x:Name="ScaleCombo" Style="{StaticResource DeckCombo}" Width="260"/>
+                  <StackPanel x:Name="CustomResPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                    <TextBlock Text="Capture size (the size the upscaler reads)" Style="{StaticResource Lbl}" Margin="0,0,0,5"/>
+                    <ComboBox x:Name="RenderResCombo" Style="{StaticResource DeckCombo}" Width="260"/>
+                  </StackPanel>
+                  <TextBlock Text="Frame limit" Style="{StaticResource Lbl}"/>
+                  <ComboBox x:Name="FpsCombo" Style="{StaticResource DeckCombo}" Width="260"/>
+                  <CheckBox x:Name="ChkLockCursor" Style="{StaticResource Check}" Content="Lock and clamp the cursor to the game window" Margin="0,12,0,5"/>
+                  <CheckBox x:Name="ChkOverlay" Style="{StaticResource Check}" Content="Performance overlay (FPS, frametime, active upscaler)"/>
+                  <TextBlock x:Name="HotkeyLabel" Text="Live toggle: Alt+F11" Style="{StaticResource Lbl}"/>
+                  <TextBlock x:Name="EngineNote" Foreground="{DynamicResource #FFText3}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Per-game overrides" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold" Margin="0,18,0,8"/>
+              <StackPanel x:Name="ProfilePanel"/>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Settings page -->
+          <ScrollViewer x:Name="SettingsView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="28,22,28,24">
+            <StackPanel>
+              <TextBlock Text="Settings" Foreground="{DynamicResource #FFText}" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock Text="Appearance, library, and data." Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,3,0,16"/>
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock Text="Appearance" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold"/>
+                  <TextBlock Text="Theme" Style="{StaticResource Lbl}"/>
+                  <ComboBox x:Name="ThemeCombo" Style="{StaticResource DeckCombo}" Width="220"/>
+                  <TextBlock x:Name="ThemeNote" Foreground="{DynamicResource #FFText3}" FontSize="12" Margin="0,8,0,0"/>
+                  <TextBlock Text="Window and display" Style="{StaticResource Lbl}" Margin="0,14,0,5"/>
+                  <TextBlock x:Name="ScaleNote" Text="GameDeck fills the window and reflows when you resize it. Text also follows your Windows display scale." Foreground="{DynamicResource #FFText3}" FontSize="12" Margin="0,0,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                  <TextBlock Text="Library" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold"/>
+                  <TextBlock Text="Sort games by" Style="{StaticResource Lbl}"/>
+                  <ComboBox x:Name="SortCombo" Style="{StaticResource DeckCombo}" Width="220"/>
+                  <TextBlock Text="Card layout" Style="{StaticResource Lbl}"/>
+                  <ComboBox x:Name="LayoutCombo" Style="{StaticResource DeckCombo}" Width="220"/>
+                  <TextBlock Text="Default launch mode" Style="{StaticResource Lbl}"/>
+                  <ComboBox x:Name="DefaultModeCombo" Style="{StaticResource DeckCombo}" Width="220"/>
+                  <TextBlock x:Name="DefaultModeNote" Foreground="{DynamicResource #FFText3}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                  <TextBlock Text="Hidden games" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold"/>
+                  <TextBlock Text="Hidden games stay on your PC and keep their settings. Click Show to put one back in the library." Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,6,0,10" TextWrapping="Wrap"/>
+                  <StackPanel x:Name="HiddenPanel"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                  <TextBlock Text="Data" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold"/>
+                  <TextBlock Text="Settings, profiles and the game cache are stored locally in your AppData folder." Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                  <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button x:Name="BtnRescanNow" Style="{StaticResource SecBtn}" Content="Rescan now"/>
+                    <Button x:Name="BtnBackLibrary" Style="{StaticResource SecBtn}" Content="Back to Library" Margin="8,0,0,0"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Toast -->
+          <Border x:Name="Toast" Panel.ZIndex="30" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,20" Padding="14,10" CornerRadius="14" Background="{DynamicResource #FFPopover}" BorderBrush="{DynamicResource #FFEdge}" BorderThickness="1" Visibility="Collapsed">
+            <TextBlock x:Name="ToastText" Foreground="{DynamicResource #FFText}" FontSize="12"/>
+          </Border>
+        </Grid>
+
+        <!-- Add game dialog -->
+        <Grid x:Name="AddOverlay" Panel.ZIndex="20" Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2" Visibility="Collapsed">
+          <Border x:Name="AddBackdrop" Background="{DynamicResource #FFScrim}"/>
+          <Border MaxWidth="460" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="28" Background="{DynamicResource #FFPopover}" BorderBrush="{DynamicResource #FFEdge}" BorderThickness="1" CornerRadius="24">
+            <StackPanel>
+              <Border Padding="18,14" BorderBrush="{DynamicResource #FFBorder}" BorderThickness="0,0,0,1">
+                <TextBlock Text="Add a game" Foreground="{DynamicResource #FFText}" FontSize="15" FontWeight="Medium"/>
+              </Border>
+              <StackPanel Margin="18,4,18,16">
+                <TextBlock Text="Name" Style="{StaticResource Lbl}"/>
+                <TextBox x:Name="CustomNameBox" Style="{StaticResource In}"/>
+                <TextBlock Text="Path (.exe or .lnk)" Style="{StaticResource Lbl}"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="CustomPathBox" Style="{StaticResource In}"/>
+                  <Button x:Name="BtnBrowse" Grid.Column="1" Style="{StaticResource SecBtn}" Content="Browse" Margin="8,0,0,0"/>
+                </Grid>
+                <TextBlock Text="Category" Style="{StaticResource Lbl}"/>
+                <ComboBox x:Name="CategoryCombo" Style="{StaticResource DeckCombo}" Width="220"/>
+              </StackPanel>
+              <Border Padding="14,12" BorderBrush="{DynamicResource #FFBorder}" BorderThickness="0,1,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                  <Button x:Name="BtnCancelCustom" Style="{StaticResource SecBtn}" Content="Cancel"/>
+                  <Button x:Name="BtnSaveCustom" Style="{StaticResource PrimaryBtn}" Content="Save" Margin="8,0,0,0"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- Game detail dialog -->
+        <Grid x:Name="DetailOverlay" Panel.ZIndex="10" Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2" Visibility="Collapsed">
+          <Border x:Name="DetailBackdrop" Background="{DynamicResource #FFScrim}"/>
+          <Border MaxWidth="940" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="28" Background="{DynamicResource #FFPopover}" BorderBrush="{DynamicResource #FFEdge}" BorderThickness="1" CornerRadius="24">
+            <DockPanel>
+              <!-- Hero banner -->
+              <Border DockPanel.Dock="Top" Height="150" CornerRadius="23,23,0,0" ClipToBounds="True" Background="{DynamicResource #FFSurface2}">
+                <Grid>
+                  <Image x:Name="HeroImage" Stretch="UniformToFill"/>
+                  <Border>
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00000000" Offset="0"/>
+                        <GradientStop Color="#B3121212" Offset="1"/>
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <StackPanel VerticalAlignment="Bottom" Margin="20,0,20,12">
+                    <TextBlock x:Name="HeroTitle" Foreground="#FFF5F7FA" FontSize="22" FontWeight="SemiBold"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                      <TextBlock x:Name="HeroSource" Foreground="#FFD8DDD6" FontSize="12"/>
+                      <TextBlock x:Name="HeroMeta" Foreground="#FFD8DDD6" FontSize="12" Margin="12,0,0,0"/>
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0">
+                    <Button x:Name="BtnCover" Style="{StaticResource HeroBtn}" Content="Change cover"/>
+                    <Button x:Name="BtnFav" Style="{StaticResource HeroBtn}" Content="Favorite" Margin="8,0,0,0"/>
+                    <Button x:Name="BtnHide" Style="{StaticResource HeroBtn}" Content="Hide" Margin="8,0,0,0"/>
+                    <Button x:Name="BtnDetailClose" Style="{StaticResource HeroBtn}" Content="Close" Margin="8,0,0,0"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Grid Margin="20,16,20,20">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="330"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                    <Button x:Name="BtnPlay" Style="{StaticResource PrimaryBtn}" Content="Play" HorizontalAlignment="Left" MinWidth="150" Height="38" FontSize="13"/>
+                    <TextBlock x:Name="PlayTimeText" Text="Not played yet" Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,10,0,0"/>
+                    <TextBlock x:Name="LastPlayedText" Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,2,0,0"/>
+                    <TextBlock x:Name="DetailPath" Foreground="{DynamicResource #FFText3}" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="Launch mode" Style="{StaticResource Lbl}"/>
+                    <ComboBox x:Name="DetailModeCombo" Style="{StaticResource DeckCombo}" Width="280"/>
+                    <TextBlock x:Name="DetailModeNote" Foreground="{DynamicResource #FFText3}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    <TextBlock Text="Save folder" Style="{StaticResource Lbl}"/>
+                    <TextBlock Text="Pick the folder where this game keeps its saves. GameDeck copies it for backups." Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,-2,0,5"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBox x:Name="DetailSaveDir" Style="{StaticResource In}"/>
+                      <Button x:Name="BtnSaveBrowse" Grid.Column="1" Style="{StaticResource SecBtn}" Content="Browse" Margin="8,0,0,0"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                      <Button x:Name="BtnBackupSaves" Style="{StaticResource SecBtn}" Content="Back up saves"/>
+                      <Button x:Name="BtnRestoreSaves" Style="{StaticResource SecBtn}" Content="Restore saves" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="SaveNote" Foreground="{DynamicResource #FFText3}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="Quick launch settings" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold"/>
+                    <TextBlock Text="These choices apply to this game only. Most games work best with the default choices." Foreground="{DynamicResource #FFText3}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="Extra launch options" Style="{StaticResource Lbl}"/>
+                    <ComboBox x:Name="DetailArgsCombo" Style="{StaticResource DeckCombo}" Width="240"/>
+                    <StackPanel x:Name="CustomArgsPanel" Visibility="Collapsed" Margin="0,8,0,0">
+                      <TextBox x:Name="DetailArgsBox" Style="{StaticResource In}"/>
+                      <TextBlock Text="Type the options exactly as the game guide shows them. Example: -novid -console" Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="Start-in folder" Style="{StaticResource Lbl}"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <ComboBox x:Name="DetailWorkDirCombo" Style="{StaticResource DeckCombo}" HorizontalAlignment="Stretch"/>
+                      <Button x:Name="BtnWorkDir" Grid.Column="1" Style="{StaticResource SecBtn}" Content="Browse" Margin="8,0,0,0"/>
+                    </Grid>
+                    <TextBlock x:Name="DetailWorkDirNote" Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                    <TextBlock Text="Launch method" Style="{StaticResource Lbl}"/>
+                    <ComboBox x:Name="DetailLaunchMethodCombo" Style="{StaticResource DeckCombo}" Width="290"/>
+                    <TextBlock Text="Process priority" Style="{StaticResource Lbl}"/>
+                    <ComboBox x:Name="DetailPriorityCombo" Style="{StaticResource DeckCombo}" Width="240"/>
+                    <TextBlock Text="CPU cores" Style="{StaticResource Lbl}"/>
+                    <ComboBox x:Name="DetailAffinityCombo" Style="{StaticResource DeckCombo}" Width="240"/>
+                    <TextBlock Text="Upscaling for this game" Style="{StaticResource Lbl}"/>
+                    <ComboBox x:Name="DetailGameUpscaleCombo" Style="{StaticResource DeckCombo}" Width="240"/>
+                    <TextBlock Text="Upscale method for this game" Style="{StaticResource Lbl}"/>
+                    <ComboBox x:Name="DetailGameModeCombo" Style="{StaticResource DeckCombo}" Width="240"/>
+                    <TextBlock Text="Run before launch" Style="{StaticResource Lbl}"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <ComboBox x:Name="DetailPreCombo" Style="{StaticResource DeckCombo}" HorizontalAlignment="Stretch"/>
+                      <Button x:Name="BtnPreBrowse" Grid.Column="1" Style="{StaticResource SecBtn}" Content="Browse" Margin="8,0,0,0"/>
+                    </Grid>
+                    <TextBlock x:Name="DetailPreNote" Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                    <TextBlock Text="Run after the game closes" Style="{StaticResource Lbl}"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <ComboBox x:Name="DetailPostCombo" Style="{StaticResource DeckCombo}" HorizontalAlignment="Stretch"/>
+                      <Button x:Name="BtnPostBrowse" Grid.Column="1" Style="{StaticResource SecBtn}" Content="Browse" Margin="8,0,0,0"/>
+                    </Grid>
+                    <TextBlock x:Name="DetailPostNote" Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                    <CheckBox x:Name="ChkAdvanced" Style="{StaticResource Check}" Content="Show advanced options" Margin="0,14,0,0"/>
+                    <StackPanel x:Name="AdvancedPanel" Visibility="Collapsed" Margin="0,4,0,0">
+                      <TextBlock Text="Environment variables (one NAME=value per line)" Style="{StaticResource Lbl}"/>
+                      <TextBox x:Name="DetailEnv" Style="{StaticResource In}" Height="58" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Padding="10,8"/>
+                      <TextBlock Text="Only change this if the game guide tells you to set a value." Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                    </StackPanel>
+                  </StackPanel>
+                </Grid>
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+        </Grid>
+
+        <!-- Drag and drop hint -->
+        <Border x:Name="DropHint" Panel.ZIndex="40" Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2" Visibility="Collapsed" Background="{DynamicResource #FFScrim}" IsHitTestVisible="False">
+          <Border BorderBrush="{DynamicResource #FFAccent}" BorderThickness="1.5" CornerRadius="24" Margin="28">
+            <TextBlock Text="Drop .exe or .lnk files here to add a game" Foreground="#FFF5F7FA" FontSize="15" FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
