@@ -1,7 +1,7 @@
 # GameDeck
 A fast, native game launcher for Windows 11. GameDeck finds installed games from several stores, puts them in one library, and starts them with per-game settings.
 
-The UI is a WPF window with a matte, green-accent style and the GameDeck gamepad logo. It has a custom title bar, a collapsible sidebar, dark, light, and system themes, and a layout that fills the window and reflows when you resize it. Settings use clear drop-down menus and short notes. It is one `GameDeck.exe`. The file uses the green GameDeck gamepad icon, so Explorer and shortcuts show it. The build uses only the .NET Framework 4 compiler and files that come with Windows.
+ WPF window with a matte, green-accent style and the GameDeck gamepad logo. It has a custom title bar, a collapsible sidebar, dark, light, and system themes, and a layout that fills the window and reflows when you resize it. Settings use clear drop-down menus and short notes. It is one `GameDeck.exe`. The file uses the green GameDeck gamepad icon, so Explorer and shortcuts show it. The build uses only the .NET Framework 4 compiler and files that come with Windows.
 
 ## Run
 
