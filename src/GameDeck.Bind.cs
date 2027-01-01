@@ -32,6 +32,9 @@ namespace GameDeck
         // Parsed markup root (never shown).
         FrameworkElement Database;
 
+        // Called when a drop-down is created in code, so it can be tracked like the named ones.
+        internal Action<ComboBox> AddedComboBox;
+
         public void InitializeComponent()
         {
             // The markup lives in this assembly resource. Read it as text and parse it.
@@ -51,6 +54,7 @@ namespace GameDeck
                     FontFamily = w.FontFamily; FontSize = w.FontSize;
                     UseLayoutRounding = w.UseLayoutRounding; SnapsToDevicePixels = w.SnapsToDevicePixels;
                     Title = w.Title; Width = w.Width; Height = w.Height; MinWidth = w.MinWidth; MinHeight = w.MinHeight;
+                    WindowStartupLocation = w.WindowStartupLocation;
                     WindowStyle = w.WindowStyle;
                     TextOptions.SetTextFormattingMode(this, TextOptions.GetTextFormattingMode(w));
                     TextOptions.SetTextRenderingMode(this, TextOptions.GetTextRenderingMode(w));
@@ -109,7 +113,7 @@ namespace GameDeck
     // cannot bind use {DynamicResource #FFKey} from the window resources.
     public class ThemeBridge
     {
-        readonly Dictionary<string, Brush> values = new Dictionary<string, Brush>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, Brush> values = new Dictionary<string, Brush>(StringComparer.OrdinalIgnoreCase);
 
         public Brush this[string key]
         {
@@ -118,7 +122,8 @@ namespace GameDeck
                 Brush b;
                 if (key == null)
                     return null;
-                if (values.TryGetValue(key, out b))
+                Dictionary<string, Brush> table = values;
+                if (table.TryGetValue(key, out b))
                     return b;
                 try
                 {
@@ -134,13 +139,15 @@ namespace GameDeck
         {
             // The table holds the final colours of the active theme. Every brush is rebuilt;
             // the window then notifies the bindings that Theme changed.
-            values.Clear();
+            Dictionary<string, Brush> next = new Dictionary<string, Brush>(StringComparer.OrdinalIgnoreCase);
             foreach (KeyValuePair<string, string> kv in table)
             {
                 SolidColorBrush b = new SolidColorBrush(Palettes.ToColor(kv.Value));
                 b.Freeze();
-                values[kv.Key] = b;
+                next[kv.Key] = b;
             }
+            values.Clear();
+            values = next;
         }
     }
 }

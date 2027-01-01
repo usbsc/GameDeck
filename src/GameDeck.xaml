@@ -369,21 +369,16 @@
               <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12"/>
               <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False" TextElement.Foreground="{TemplateBinding Foreground}"/>
               <ToggleButton x:Name="Toggle" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <!-- Hit area for the whole control; must stay transparent so the box colour shows. -->
                 <ToggleButton.Template>
                   <ControlTemplate TargetType="ToggleButton">
-                    <Border Background="Transparent">
-                      <TextBlock x:Name="arrow" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBox}}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                      <Trigger Property="IsChecked" Value="True">
-                        <Setter TargetName="arrow" Property="Text" Value="&#xE70E;"/>
-                      </Trigger>
-                    </ControlTemplate.Triggers>
+                    <Border Background="Transparent"/>
                   </ControlTemplate>
                 </ToggleButton.Template>
               </ToggleButton>
+              <TextBlock x:Name="arrow" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" IsHitTestVisible="False"/>
               <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-                <Border x:Name="drop" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="0,4,0,0" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="0,4">
+                <Border x:Name="drop" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="0,4,0,0" Background="{DynamicResource #FFPopover}" BorderBrush="{DynamicResource #FFEdge}" BorderThickness="1" CornerRadius="12" Padding="0,4">
                   <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
                   </ScrollViewer>
@@ -397,6 +392,10 @@
               <Trigger Property="IsKeyboardFocusWithin" Value="True">
                 <Setter TargetName="bd" Property="BorderBrush" Value="{Binding Theme[AccentInk]}"/>
               </Trigger>
+              <Trigger Property="IsDropDownOpen" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="{Binding Theme[AccentInk]}"/>
+                <Setter TargetName="arrow" Property="Text" Value="&#xE70E;"/>
+              </Trigger>
               <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="0.45"/>
               </Trigger>
@@ -404,6 +403,13 @@
           </ControlTemplate>
         </Setter.Value>
       </Setter>
+    </Style>
+    <!-- Value and number drop-downs: they open on any click and do not take typed text. -->
+    <Style x:Key="DeckComboReadOnly" TargetType="ComboBox" BasedOn="{StaticResource DeckCombo}">
+      <Setter Property="IsEditable" Value="False"/>
+      <Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsTabStop" Value="False"/>
     </Style>
     <!-- Slim slider -->
     <Style x:Key="SliderFill" TargetType="RepeatButton">
@@ -678,18 +684,18 @@
                   <TextBlock Text="Upscaling" Style="{StaticResource Lbl}"/>
                   <CheckBox x:Name="ChkUpscale" Style="{StaticResource Check}" Content="Upscale games on launch"/>
                   <TextBlock Text="Method" Style="{StaticResource Lbl}"/>
-                  <ComboBox x:Name="ModeCombo" Style="{StaticResource DeckCombo}" Width="260"/>
+                  <ComboBox x:Name="ModeCombo" Style="{StaticResource DeckComboReadOnly}" Width="260"/>
                   <TextBlock x:Name="ModeDesc" Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
                   <TextBlock x:Name="SharpLabel" Text="Sharpness: 30%" Style="{StaticResource Lbl}"/>
                   <Slider x:Name="SharpSlider" Style="{StaticResource Slim}" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="False" Width="320" HorizontalAlignment="Left"/>
                   <TextBlock Text="Output size" Style="{StaticResource Lbl}"/>
-                  <ComboBox x:Name="ScaleCombo" Style="{StaticResource DeckCombo}" Width="260"/>
+                  <ComboBox x:Name="ScaleCombo" Style="{StaticResource DeckComboReadOnly}" Width="260"/>
                   <StackPanel x:Name="CustomResPanel" Visibility="Collapsed" Margin="0,12,0,0">
                     <TextBlock Text="Capture size (the size the upscaler reads)" Style="{StaticResource Lbl}" Margin="0,0,0,5"/>
-                    <ComboBox x:Name="RenderResCombo" Style="{StaticResource DeckCombo}" Width="260"/>
+                    <ComboBox x:Name="RenderResCombo" Style="{StaticResource DeckComboReadOnly}" Width="260"/>
                   </StackPanel>
                   <TextBlock Text="Frame limit" Style="{StaticResource Lbl}"/>
-                  <ComboBox x:Name="FpsCombo" Style="{StaticResource DeckCombo}" Width="260"/>
+                  <ComboBox x:Name="FpsCombo" Style="{StaticResource DeckComboReadOnly}" Width="260"/>
                   <CheckBox x:Name="ChkLockCursor" Style="{StaticResource Check}" Content="Lock and clamp the cursor to the game window" Margin="0,12,0,5"/>
                   <CheckBox x:Name="ChkOverlay" Style="{StaticResource Check}" Content="Performance overlay (FPS, frametime, active upscaler)"/>
                   <TextBlock x:Name="HotkeyLabel" Text="Live toggle: Alt+F11" Style="{StaticResource Lbl}"/>
@@ -710,7 +716,7 @@
                 <StackPanel>
                   <TextBlock Text="Appearance" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold"/>
                   <TextBlock Text="Theme" Style="{StaticResource Lbl}"/>
-                  <ComboBox x:Name="ThemeCombo" Style="{StaticResource DeckCombo}" Width="220"/>
+                  <ComboBox x:Name="ThemeCombo" Style="{StaticResource DeckComboReadOnly}" Width="220"/>
                   <TextBlock x:Name="ThemeNote" Foreground="{DynamicResource #FFText3}" FontSize="12" Margin="0,8,0,0"/>
                   <TextBlock Text="Window and display" Style="{StaticResource Lbl}" Margin="0,14,0,5"/>
                   <TextBlock x:Name="ScaleNote" Text="GameDeck fills the window and reflows when you resize it. Text also follows your Windows display scale." Foreground="{DynamicResource #FFText3}" FontSize="12" Margin="0,0,0,0" TextWrapping="Wrap"/>
@@ -720,11 +726,11 @@
                 <StackPanel>
                   <TextBlock Text="Library" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold"/>
                   <TextBlock Text="Sort games by" Style="{StaticResource Lbl}"/>
-                  <ComboBox x:Name="SortCombo" Style="{StaticResource DeckCombo}" Width="220"/>
+                  <ComboBox x:Name="SortCombo" Style="{StaticResource DeckComboReadOnly}" Width="220"/>
                   <TextBlock Text="Card layout" Style="{StaticResource Lbl}"/>
-                  <ComboBox x:Name="LayoutCombo" Style="{StaticResource DeckCombo}" Width="220"/>
+                  <ComboBox x:Name="LayoutCombo" Style="{StaticResource DeckComboReadOnly}" Width="220"/>
                   <TextBlock Text="Default launch mode" Style="{StaticResource Lbl}"/>
-                  <ComboBox x:Name="DefaultModeCombo" Style="{StaticResource DeckCombo}" Width="220"/>
+                  <ComboBox x:Name="DefaultModeCombo" Style="{StaticResource DeckComboReadOnly}" Width="220"/>
                   <TextBlock x:Name="DefaultModeNote" Foreground="{DynamicResource #FFText3}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
               </Border>
@@ -775,7 +781,7 @@
                   <Button x:Name="BtnBrowse" Grid.Column="1" Style="{StaticResource SecBtn}" Content="Browse" Margin="8,0,0,0"/>
                 </Grid>
                 <TextBlock Text="Category" Style="{StaticResource Lbl}"/>
-                <ComboBox x:Name="CategoryCombo" Style="{StaticResource DeckCombo}" Width="220"/>
+                <ComboBox x:Name="CategoryCombo" Style="{StaticResource DeckComboReadOnly}" Width="220"/>
               </StackPanel>
               <Border Padding="14,12" BorderBrush="{DynamicResource #FFBorder}" BorderThickness="0,1,0,0">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -831,7 +837,7 @@
                     <TextBlock x:Name="LastPlayedText" Foreground="{DynamicResource #FFText2}" FontSize="12" Margin="0,2,0,0"/>
                     <TextBlock x:Name="DetailPath" Foreground="{DynamicResource #FFText3}" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
                     <TextBlock Text="Launch mode" Style="{StaticResource Lbl}"/>
-                    <ComboBox x:Name="DetailModeCombo" Style="{StaticResource DeckCombo}" Width="280"/>
+                    <ComboBox x:Name="DetailModeCombo" Style="{StaticResource DeckComboReadOnly}" Width="280"/>
                     <TextBlock x:Name="DetailModeNote" Foreground="{DynamicResource #FFText3}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
                     <TextBlock Text="Save folder" Style="{StaticResource Lbl}"/>
                     <TextBlock Text="Pick the folder where this game keeps its saves. GameDeck copies it for backups." Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,-2,0,5"/>
@@ -853,7 +859,7 @@
                     <TextBlock Text="Quick launch settings" Foreground="{DynamicResource #FFText}" FontSize="14" FontWeight="SemiBold"/>
                     <TextBlock Text="These choices apply to this game only. Most games work best with the default choices." Foreground="{DynamicResource #FFText3}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
                     <TextBlock Text="Extra launch options" Style="{StaticResource Lbl}"/>
-                    <ComboBox x:Name="DetailArgsCombo" Style="{StaticResource DeckCombo}" Width="240"/>
+                    <ComboBox x:Name="DetailArgsCombo" Style="{StaticResource DeckComboReadOnly}" Width="240"/>
                     <StackPanel x:Name="CustomArgsPanel" Visibility="Collapsed" Margin="0,8,0,0">
                       <TextBox x:Name="DetailArgsBox" Style="{StaticResource In}"/>
                       <TextBlock Text="Type the options exactly as the game guide shows them. Example: -novid -console" Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
@@ -864,27 +870,27 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                       </Grid.ColumnDefinitions>
-                      <ComboBox x:Name="DetailWorkDirCombo" Style="{StaticResource DeckCombo}" HorizontalAlignment="Stretch"/>
+                      <ComboBox x:Name="DetailWorkDirCombo" Style="{StaticResource DeckComboReadOnly}" HorizontalAlignment="Stretch"/>
                       <Button x:Name="BtnWorkDir" Grid.Column="1" Style="{StaticResource SecBtn}" Content="Browse" Margin="8,0,0,0"/>
                     </Grid>
                     <TextBlock x:Name="DetailWorkDirNote" Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
                     <TextBlock Text="Launch method" Style="{StaticResource Lbl}"/>
-                    <ComboBox x:Name="DetailLaunchMethodCombo" Style="{StaticResource DeckCombo}" Width="290"/>
+                    <ComboBox x:Name="DetailLaunchMethodCombo" Style="{StaticResource DeckComboReadOnly}" Width="290"/>
                     <TextBlock Text="Process priority" Style="{StaticResource Lbl}"/>
-                    <ComboBox x:Name="DetailPriorityCombo" Style="{StaticResource DeckCombo}" Width="240"/>
+                    <ComboBox x:Name="DetailPriorityCombo" Style="{StaticResource DeckComboReadOnly}" Width="240"/>
                     <TextBlock Text="CPU cores" Style="{StaticResource Lbl}"/>
-                    <ComboBox x:Name="DetailAffinityCombo" Style="{StaticResource DeckCombo}" Width="240"/>
+                    <ComboBox x:Name="DetailAffinityCombo" Style="{StaticResource DeckComboReadOnly}" Width="240"/>
                     <TextBlock Text="Upscaling for this game" Style="{StaticResource Lbl}"/>
-                    <ComboBox x:Name="DetailGameUpscaleCombo" Style="{StaticResource DeckCombo}" Width="240"/>
+                    <ComboBox x:Name="DetailGameUpscaleCombo" Style="{StaticResource DeckComboReadOnly}" Width="240"/>
                     <TextBlock Text="Upscale method for this game" Style="{StaticResource Lbl}"/>
-                    <ComboBox x:Name="DetailGameModeCombo" Style="{StaticResource DeckCombo}" Width="240"/>
+                    <ComboBox x:Name="DetailGameModeCombo" Style="{StaticResource DeckComboReadOnly}" Width="240"/>
                     <TextBlock Text="Run before launch" Style="{StaticResource Lbl}"/>
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                       </Grid.ColumnDefinitions>
-                      <ComboBox x:Name="DetailPreCombo" Style="{StaticResource DeckCombo}" HorizontalAlignment="Stretch"/>
+                      <ComboBox x:Name="DetailPreCombo" Style="{StaticResource DeckComboReadOnly}" HorizontalAlignment="Stretch"/>
                       <Button x:Name="BtnPreBrowse" Grid.Column="1" Style="{StaticResource SecBtn}" Content="Browse" Margin="8,0,0,0"/>
                     </Grid>
                     <TextBlock x:Name="DetailPreNote" Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
@@ -894,7 +900,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                       </Grid.ColumnDefinitions>
-                      <ComboBox x:Name="DetailPostCombo" Style="{StaticResource DeckCombo}" HorizontalAlignment="Stretch"/>
+                      <ComboBox x:Name="DetailPostCombo" Style="{StaticResource DeckComboReadOnly}" HorizontalAlignment="Stretch"/>
                       <Button x:Name="BtnPostBrowse" Grid.Column="1" Style="{StaticResource SecBtn}" Content="Browse" Margin="8,0,0,0"/>
                     </Grid>
                     <TextBlock x:Name="DetailPostNote" Foreground="{DynamicResource #FFText3}" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>

@@ -37,7 +37,7 @@ namespace GameDeck
                 c["Border"] = "#FF1F221F"; c["Edge"] = "#1AFFFFFF"; c["ControlBorder"] = "#12FFFFFF"; c["ControlBorderHover"] = "#1FFFFFFF";
                 c["Text"] = "#FFEBECEA"; c["Text2"] = "#FFACAFAB"; c["Text3"] = "#FF919590"; c["Placeholder"] = "#FF9EA29B";
                 c["Accent"] = "#FF6DA34D"; c["AccentInk"] = "#FF6DA34D"; c["AccentHover"] = "#FF62924A"; c["OnAccent"] = "#FFFFFFFF";
-                c["Scrim"] = "#B8000000"; c["Scroll"] = "#3DFFFFFF"; c["Logo"] = "#FF6DA34D"; c["Star"] = "#FFF5C86F";
+                c["Scrim"] = "#B8000000"; c["Scroll"] = "#3DFFFFFF"; c["Logo"] = "#FF6DA34D"; c["Star"] = "#FFF5C86F"; c["Caption"] = "#FFEBECEA";
             }
             else
             {
@@ -46,7 +46,7 @@ namespace GameDeck
                 c["Border"] = "#FFE3E5E3"; c["Edge"] = "#1F14231C"; c["ControlBorder"] = "#1414231C"; c["ControlBorderHover"] = "#2414231C";
                 c["Text"] = "#FF181A19"; c["Text2"] = "#FF515452"; c["Text3"] = "#FF595C59"; c["Placeholder"] = "#FF646765";
                 c["Accent"] = "#FF6DA34D"; c["AccentInk"] = "#FF406C25"; c["AccentHover"] = "#FF7FAE62"; c["OnAccent"] = "#FFFFFFFF";
-                c["Scrim"] = "#4D000000"; c["Scroll"] = "#3314231C"; c["Logo"] = "#FF181A19"; c["Star"] = "#FFD98B0A";
+                c["Scrim"] = "#4D000000"; c["Scroll"] = "#3314231C"; c["Logo"] = "#FF181A19"; c["Star"] = "#FFD98B0A"; c["Caption"] = "#FF181A19";
             }
             return c;
         }
@@ -111,6 +111,7 @@ namespace GameDeck
         string detailWorkDir = "";
         string detailPrePath = "";
         string detailPostPath = "";
+        List<ComboBox> allCombos = new List<ComboBox>();
 
         public MainWindow()
         {
@@ -133,9 +134,13 @@ namespace GameDeck
             WindowChrome.SetWindowChrome(this, wc);
             SourceInitialized += delegate
             {
-                HwndSource source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+                IntPtr h = new WindowInteropHelper(this).Handle;
+                HwndSource source = HwndSource.FromHwnd(h);
                 if (source != null) source.AddHook(WndProc);
+                ApplyCaptionTheme(h);
             };
+            allCombos.AddRange(new ComboBox[] { ThemeCombo, SortCombo, LayoutCombo, DefaultModeCombo, CategoryCombo, ModeCombo, ScaleCombo, RenderResCombo, FpsCombo, DetailModeCombo, DetailArgsCombo, DetailWorkDirCombo, DetailPreCombo, DetailPostCombo, DetailPriorityCombo, DetailAffinityCombo, DetailLaunchMethodCombo, DetailGameUpscaleCombo, DetailGameModeCombo });
+            foreach (ComboBox combo in allCombos) combo.Tag = "combo";
 
             // Events
             BtnRail.Click += delegate { SetRail(!settings.RailCollapsed); settings.Save(); };
@@ -145,13 +150,27 @@ namespace GameDeck
             NavSettings.Click += delegate { ShowNav("settings"); };
             NavSettings.Tag = "settings";
             BtnTheme.Click += delegate { ToggleTheme(); };
+            AddedComboBox = delegate(ComboBox c) { c.Tag = "combo"; };
+            PreviewMouseDown += delegate(object s, MouseButtonEventArgs e)
+            {
+                // Read-only drop-downs open with one click anywhere on the control.
+                OpenComboFromClick(e.OriginalSource);
+            };
+            KeyDown += delegate(object s, KeyEventArgs e) { CloseCombos(null); };
+            Activated += delegate { CloseCombos(null); };
+            Deactivated += delegate { CloseCombos(null); };
             DetailBackdrop.MouseLeftButtonDown += delegate { CloseDetail(); };
             AddOverlay.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) { if (e.OriginalSource == AddOverlay || e.OriginalSource == AddBackdrop) AddOverlay.Visibility = Visibility.Collapsed; };
             DetailOverlay.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) { if (e.OriginalSource == DetailOverlay || e.OriginalSource == DetailBackdrop) CloseDetail(); };
             BtnMin.Click += delegate { SystemCommands.MinimizeWindow(this); };
             BtnMax.Click += delegate { if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this); else SystemCommands.MaximizeWindow(this); };
             BtnClose.Click += delegate { Close(); };
-            StateChanged += delegate { BtnMax.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922"; };
+            StateChanged += delegate
+            {
+                BtnMax.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+                IntPtr h = new WindowInteropHelper(this).Handle;
+                if (h != IntPtr.Zero) ApplyCaptionTheme(h);
+            };
             TitleBar.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e) { if (e.ClickCount == 2) { BtnMax.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); } else { try { DragMove(); } catch { } } };
             BtnAdd.Click += delegate { OpenAdd(); };
             BtnRescan.Click += delegate { StartScan(); };
@@ -198,8 +217,8 @@ namespace GameDeck
             DetailPriorityCombo.SelectionChanged += delegate { if (comboReady) return; SaveQuickString("priority", ComboId(DetailPriorityCombo)); };
             DetailAffinityCombo.SelectionChanged += delegate { if (comboReady) return; SaveQuickString("affinity", ComboId(DetailAffinityCombo)); };
             DetailLaunchMethodCombo.SelectionChanged += delegate { if (comboReady) return; GameProfile pp = settings.Profile(detailId); pp.DirectExe = ComboId(DetailLaunchMethodCombo) == "exe"; settings.Save(); };
-            DetailGameUpscaleCombo.SelectionChanged += delegate { if (comboReady) return; GameProfile pp = settings.Profile(detailId); string id = ComboId(DetailGameUpscaleCombo); pp.Upscale = id == "auto" ? (bool?)null : (id == "on"); settings.Save(); RebuildUpscalePage(); };
-            DetailGameModeCombo.SelectionChanged += delegate { if (comboReady) return; GameProfile pp = settings.Profile(detailId); string id = ComboId(DetailGameModeCombo); pp.UpscaleMode = id == "global" ? "" : id; settings.Save(); RebuildUpscalePage(); };
+            DetailGameUpscaleCombo.SelectionChanged += delegate { if (comboReady) return; GameProfile pp = settings.Profile(detailId); string id = ComboId(DetailGameUpscaleCombo); pp.Upscale = id == "auto" ? (bool?)null : (id == "on"); OnUpscaleChanged(); };
+            DetailGameModeCombo.SelectionChanged += delegate { if (comboReady) return; GameProfile pp = settings.Profile(detailId); string id = ComboId(DetailGameModeCombo); pp.UpscaleMode = id == "global" ? "" : id; OnUpscaleChanged(); };
             Root.SizeChanged += delegate { OnRootResized(); };
 
             // Drag and drop of .exe / .lnk files
@@ -245,6 +264,24 @@ namespace GameDeck
 
         void Log(string s) { AppLog.Info(s); }
 
+        // One dark or light system caption theme covers the whole window, so menus,
+        // drop-down popups, tool tips and the resize frame follow the app theme.
+        const int WM_SETTINGCHANGE = 0x001A;
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr w, string l);
+
+        void ApplyCaptionTheme(IntPtr h)
+        {
+            try
+            {
+                int dark = Palettes.Resolve(settings.Theme) == "light" ? 0 : 1;
+                if (DwmSetWindowAttribute(h, 20, ref dark, 4) != 0) DwmSetWindowAttribute(h, 19, ref dark, 4);
+                SendMessage(h, WM_SETTINGCHANGE, new IntPtr(dark), "ImmersiveColorSet");
+            }
+            catch { }
+        }
+
+
 
         // Text content for selectable pills. The pill keeps its own Tag; the text shows the
         // press state so the label colour follows the selected background.
@@ -281,6 +318,8 @@ namespace GameDeck
         void RefreshTheme()
         {
             Palettes.Apply(this, Palettes.Resolve(settings.Theme));
+            IntPtr h = new WindowInteropHelper(this).Handle;
+            if (h != IntPtr.Zero) ApplyCaptionTheme(h);
             RebuildSettingsControls();
             RebuildPills();
             RebuildRail();
@@ -423,7 +462,7 @@ namespace GameDeck
             int cols = isList ? 1 : CardCols(avail);
             double w = CardWidth(avail, cols, isList ? 0 : 12);
             lastCols = cols; cardWidth = w;
-            foreach (UIElement e in GridPanel.Children) { Border b = e as Border; if (b != null) b.Width = w; }
+            foreach (UIElement e in GridPanel.Children) { Border b = e as Border; if (b != null) b.Width = w - (isList ? 0 : 12); }
         }
 
         // ---------- Data / cache ----------
@@ -633,6 +672,7 @@ namespace GameDeck
             card.MouseLeftButtonUp += delegate(object s, MouseButtonEventArgs e) { if (!IsButton(e.OriginalSource as DependencyObject)) OpenDetail(g); };
             card.MouseEnter += delegate { card.BorderBrush = ThemeKey("Accent"); };
             card.MouseLeave += delegate { card.BorderBrush = ThemeKey("Border"); };
+            card.Unloaded += delegate { if (card.ContextMenu != null) card.ContextMenu.DataContext = null; };
             return card;
         }
 
@@ -665,11 +705,19 @@ namespace GameDeck
             ContextMenu cm = new ContextMenu();
             cm.Style = (Style)FindResource("DeckMenu");
             cm.DataContext = themeHolder;
-            cm.Items.Add(CardMenuItem("Change cover image...", delegate { PickCover(g); }));
-            if (!string.IsNullOrEmpty(p.CoverPath)) cm.Items.Add(CardMenuItem("Remove custom cover", delegate { RemoveCover(g); }));
-            cm.Items.Add(CardMenuItem("Back up saves", delegate { BackupCardSaves(g); }));
-            cm.Items.Add(CardMenuItem("Restore saves", delegate { RestoreCardSaves(g); }));
-            cm.Items.Add(CardMenuItem("Hide game", delegate { HideGame(g); }));
+            cm.Opened += delegate { CloseCombos(null); };
+            List<MenuItem> items = new List<MenuItem>();
+            items.Add(CardMenuItem("Change cover image...", delegate { PickCover(g); }));
+            if (!string.IsNullOrEmpty(p.CoverPath)) items.Add(CardMenuItem("Remove custom cover", delegate { RemoveCover(g); }));
+            items.Add(CardMenuItem("Back up saves", delegate { BackupCardSaves(g); }));
+            items.Add(CardMenuItem("Restore saves", delegate { RestoreCardSaves(g); }));
+            items.Add(CardMenuItem("Hide game", delegate { HideGame(g); }));
+            foreach (MenuItem mi in items)
+            {
+                mi.DataContext = themeHolder;
+                mi.Click += delegate(object s, RoutedEventArgs e) { e.Handled = true; };
+                cm.Items.Add(mi);
+            }
             return cm;
         }
 
@@ -699,6 +747,7 @@ namespace GameDeck
             SaveNote.Text = SaveBackups.Summary(g);
             BtnFav.Content = p.Favorite ? "\u2605 Favorite" : "\u2606 Favorite";
             RebuildQuickPanels(g, p);
+            CloseCombos(null);
             DetailOverlay.Visibility = Visibility.Visible;
         }
 
@@ -710,6 +759,7 @@ namespace GameDeck
             p.Favorite = !p.Favorite;
             settings.Save();
             BtnFav.Content = p.Favorite ? "\u2605 Favorite" : "\u2606 Favorite";
+            ApplyFilter();
         }
 
         string ModeName(string id)
@@ -849,6 +899,7 @@ namespace GameDeck
             p.LaunchMode = string.IsNullOrEmpty(id) ? null : id;
             settings.Save();
             DetailModeNote.Text = string.IsNullOrEmpty(p.LaunchMode) ? "Uses the default from Settings: " + ModeNote(settings.DefaultMode) : ModeNote(p.LaunchMode);
+            ApplyFilter();
         }
 
         void OnArgsModeChanged()
@@ -863,6 +914,7 @@ namespace GameDeck
         {
             if (ComboId(DetailWorkDirCombo) != "custom") detailWorkDir = "";
             UpdateWorkDirNote();
+            if (ComboId(DetailWorkDirCombo) == "custom" && string.IsNullOrEmpty(detailWorkDir)) PickWorkDir();
         }
 
         void UpdateWorkDirNote()
@@ -886,6 +938,7 @@ namespace GameDeck
                     SelectCombo(DetailWorkDirCombo, "custom");
                     UpdateWorkDirNote();
                 }
+                else if (string.IsNullOrEmpty(detailWorkDir)) SelectCombo(DetailWorkDirCombo, "");
             }
         }
 
@@ -893,12 +946,14 @@ namespace GameDeck
         {
             if (ComboId(DetailPreCombo) != "custom") detailPrePath = "";
             UpdateHookNotes();
+            if (ComboId(DetailPreCombo) == "custom" && string.IsNullOrEmpty(detailPrePath)) PickHookFile(true);
         }
 
         void OnPostModeChanged()
         {
             if (ComboId(DetailPostCombo) != "custom") detailPostPath = "";
             UpdateHookNotes();
+            if (ComboId(DetailPostCombo) == "custom" && string.IsNullOrEmpty(detailPostPath)) PickHookFile(false);
         }
 
         void UpdateHookNotes()
@@ -924,6 +979,8 @@ namespace GameDeck
                 else { detailPostPath = d.FileName; SelectCombo(DetailPostCombo, "custom"); }
                 UpdateHookNotes();
             }
+            else if (before && string.IsNullOrEmpty(detailPrePath)) SelectCombo(DetailPreCombo, "");
+            else if (!before && string.IsNullOrEmpty(detailPostPath)) SelectCombo(DetailPostCombo, "");
         }
 
         void SaveQuickString(string which, string id)
@@ -936,12 +993,64 @@ namespace GameDeck
             settings.Save();
         }
 
+        void OnUpscaleChanged()
+        {
+            SaveDetail();
+            RebuildUpscalePage();
+        }
+
         void CloseDetail()
         {
             SaveDetail();
+            CloseCombos(null);
             DetailOverlay.Visibility = Visibility.Collapsed;
             detailId = null;
             ApplyFilter();
+        }
+
+        void CloseCombos(ComboBox keep)
+        {
+            foreach (ComboBox c in allCombos) if (c != keep && c.IsDropDownOpen) c.IsDropDownOpen = false;
+            foreach (ComboBox c in OpenCombos()) c.IsDropDownOpen = false;
+        }
+
+        // Opens a read-only drop-down from a mouse press anywhere on the control.
+        void OpenComboFromClick(object origin)
+        {
+            DependencyObject d = origin as DependencyObject;
+            ComboBox hit = null;
+            while (d != null)
+            {
+                ComboBox cc = d as ComboBox;
+                if (cc != null) { hit = cc; break; }
+                d = d is Visual ? VisualTreeHelper.GetParent(d) : null;
+            }
+            if (hit != null && !hit.IsEditable && !hit.IsDropDownOpen) { CloseCombos(hit); hit.IsDropDownOpen = true; }
+        }
+
+        List<ComboBox> OpenCombos()
+        {
+            List<ComboBox> list = new List<ComboBox>();
+            try
+            {
+                if (ProfilePanel == null) return list;
+                foreach (UIElement rowEl in ProfilePanel.Children)
+                {
+                    Border card = rowEl as Border;
+                    if (card == null) continue;
+                    Grid grid = card.Child as Grid;
+                    if (grid == null || grid.Children.Count < 2) continue;
+                    WrapPanel wrap = grid.Children[1] as WrapPanel;
+                    if (wrap == null) continue;
+                    foreach (UIElement e in wrap.Children)
+                    {
+                        ComboBox c = e as ComboBox;
+                        if (c != null) list.Add(c);
+                    }
+                }
+            }
+            catch { }
+            return list;
         }
 
         void SaveDetail()
@@ -1045,7 +1154,7 @@ namespace GameDeck
             GameProfile p = settings.Profile(g.Id);
             p.Hidden = true;
             settings.Save();
-            if (detailId == g.Id) { DetailOverlay.Visibility = Visibility.Collapsed; detailId = null; }
+            if (detailId == g.Id) { CloseCombos(null); DetailOverlay.Visibility = Visibility.Collapsed; detailId = null; }
             ApplyFilter();
             RebuildUpscalePage();
             RebuildSettingsControls();
@@ -1253,7 +1362,7 @@ namespace GameDeck
         {
             GameProfile p = settings.Profile(g.Id);
             string cur = p.Upscale.HasValue ? (p.Upscale.Value ? "on" : "off") : "auto";
-            ComboBox cUp = new ComboBox(); cUp.Style = (Style)FindResource("DeckCombo"); cUp.Width = 150; cUp.Margin = new Thickness(0, 0, 6, 4);
+            ComboBox cUp = new ComboBox(); cUp.Style = (Style)FindResource("DeckComboReadOnly"); cUp.Width = 150; cUp.Margin = new Thickness(0, 0, 6, 4);
             FillCombo(cUp, new string[][] {
                 new string[] { "auto", "Upscaling: global" },
                 new string[] { "on", "Upscaling: on" },
@@ -1261,14 +1370,15 @@ namespace GameDeck
             }, cur);
             cUp.SelectionChanged += delegate { GameProfile pp = settings.Profile(g.Id); string id = ComboId(cUp); pp.Upscale = id == "auto" ? (bool?)null : (id == "on"); settings.Save(); RebuildUpscalePage(); };
             w1.Children.Add(cUp);
-            ComboBox cMode = new ComboBox(); cMode.Style = (Style)FindResource("DeckCombo"); cMode.Width = 170; cMode.Margin = new Thickness(0, 0, 6, 4);
+            ComboBox cMode = new ComboBox(); cMode.Style = (Style)FindResource("DeckComboReadOnly"); cMode.Width = 170; cMode.Margin = new Thickness(0, 0, 6, 4);
             List<string[]> modeItems = new List<string[]>();
             modeItems.Add(new string[] { "global", "Method: global" });
             foreach (string id in UpscalerText.ModeIds) modeItems.Add(new string[] { id, "Method: " + UpscalerText.Label(id) });
             FillCombo(cMode, modeItems.ToArray(), string.IsNullOrEmpty(p.UpscaleMode) ? "global" : p.UpscaleMode);
             cMode.SelectionChanged += delegate { GameProfile pp = settings.Profile(g.Id); string id = ComboId(cMode); pp.UpscaleMode = id == "global" ? "" : id; settings.Save(); RebuildUpscalePage(); };
             w1.Children.Add(cMode);
-            ComboBox cSharp = new ComboBox(); cSharp.Style = (Style)FindResource("DeckCombo"); cSharp.Width = 176; cSharp.Margin = new Thickness(0, 0, 6, 4);
+            ComboBox cSharp = new ComboBox(); cSharp.Style = (Style)FindResource("DeckComboReadOnly"); cSharp.Width = 176; cSharp.Margin = new Thickness(0, 0, 6, 4);
+            if (AddedComboBox != null) { AddedComboBox(cUp); AddedComboBox(cMode); AddedComboBox(cSharp); }
             List<string[]> sharpItems = new List<string[]>();
             sharpItems.Add(new string[] { "global", "Sharpness: global" });
             for (int v = 0; v <= 100; v += 10) sharpItems.Add(new string[] { v.ToString(CultureInfo.InvariantCulture), "Sharpness: " + v.ToString(CultureInfo.InvariantCulture) + "%" });
@@ -1378,6 +1488,7 @@ namespace GameDeck
         void OpenAdd()
         {
             if (DetailOverlay.Visibility == Visibility.Visible) CloseDetail();
+            CloseCombos(null);
             CustomNameBox.Text = ""; CustomPathBox.Text = "";
             comboReady = true;
             FillCombo(CategoryCombo, categories.Select(c => new string[] { c, c }).ToArray(), "Local");
